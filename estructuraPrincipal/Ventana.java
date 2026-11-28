@@ -1,15 +1,15 @@
 package estructuraPrincipal;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.filechooser.FileNameExtensionFilter;
-import javax.swing.table.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
 import java.util.*;
 import java.util.List;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.table.*;
 
 public class Ventana extends JFrame {
     // Paleta azul pastel
@@ -58,9 +58,12 @@ public class Ventana extends JFrame {
         p.add(boton("Buscar duplicados", e -> verDuplicados()));
         p.add(boton("Quitar duplicados", e -> quitarDuplicados()));
         p.add(boton("Eliminar fila", e -> eliminarFila()));
+        p.add(boton("Nuevo CSV", e -> nuevoCSV()));
+        p.add(boton("Agregar fila", e -> agregarFila()));
         return p;
+        
     }
-
+    //acciones
     private JScrollPane centro() {
         tabla.setModel(modelo);
         tabla.setRowHeight(28);
@@ -133,6 +136,31 @@ public class Ventana extends JFrame {
         fc.setFileFilter(new FileNameExtensionFilter("Archivos CSV", "csv"));
         if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) abrir(fc.getSelectedFile());
     }
+
+    private void agregarFila() {
+
+        if (!hayDatos()) return;
+
+        detenerEdicion();
+
+        // Agregar una nueva fila al Dataset
+        datos.agregarFila();
+
+        // Calcular la página donde quedó la nueva fila
+        pagina = (datos.totalFilas() - 1) / Dataset.TAM_PAGINA;
+
+        // Actualizar la tabla
+        refrescar();
+
+        // Seleccionar la primera celda editable
+        int filaVista = tabla.getRowCount() - 1;
+
+        if (filaVista >= 0 && tabla.getColumnCount() > 1) {
+            tabla.changeSelection(filaVista, 1, false, false);
+            tabla.editCellAt(filaVista, 1);
+            tabla.requestFocusInWindow();
+        }
+}
 
     private void abrir(File f) {
         try {
@@ -280,6 +308,54 @@ public class Ventana extends JFrame {
             refrescar();
         }
     }
+
+
+private void nuevoCSV() {
+
+    // Solicitar nombre
+    String nombre = JOptionPane.showInputDialog(
+            this,
+            "Nombre del nuevo archivo CSV:"
+    );
+
+    if (nombre == null || nombre.isBlank()) return;
+
+    // Solicitar encabezados
+    String entrada = JOptionPane.showInputDialog(
+            this,
+            "Introduce los nombres de las columnas separados por comas:\n\n"
+            + "Ejemplo: ID,Producto,Precio,Cantidad"
+    );
+
+    if (entrada == null || entrada.isBlank()) return;
+
+    try {
+
+        List<String> encabezados = Arrays.asList(
+                entrada.split(",", -1)
+        );
+
+        // Crear archivo
+        java.nio.file.Path ruta =
+                Createcsv.crearCSV(nombre, encabezados);
+
+        // Abrir el archivo recién creado
+        abrir(ruta.toFile());
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Archivo CSV creado correctamente.",
+                "DATAFORGE",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+
+    } catch (Exception ex) {
+
+        error("No se pudo crear el archivo:\n" + ex.getMessage());
+
+    }
+}
+
 
     // ---------- Colores por celda ----------
     private class Celda extends DefaultTableCellRenderer {

@@ -5,7 +5,7 @@ import java.nio.file.Path;
 import java.util.*;
 
 public class Dataset {
-    public static final int TAM_PAGINA = 10;
+    public static final int TAM_PAGINA = 15;
 
     private final List<String> encabezado = new ArrayList<>();
     private final List<String[]> filas = new ArrayList<>();
@@ -23,6 +23,7 @@ public class Dataset {
         for (String[] f : d.filas) for (int c = 0; c < f.length; c++) if (f[c] == null) f[c] = "";
         return d;
     }
+
 
     public int totalFilas()    { return filas.size(); }
     public int totalColumnas() { return encabezado.size(); }
@@ -76,6 +77,13 @@ public class Dataset {
 
     public void editar(int fila, int col, String valor) { filas.get(fila)[col] = valor; }
     public void eliminarFila(int fila) { filas.remove(fila); }
+    public void agregarFila() {
+    String[] nuevaFila = new String[encabezado.size()];
+
+    Arrays.fill(nuevaFila, "");
+
+    filas.add(nuevaFila);
+}
 
     public int indiceColumna(String token) {
         try {
