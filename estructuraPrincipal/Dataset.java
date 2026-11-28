@@ -5,7 +5,7 @@ import java.nio.file.Path;
 import java.util.*;
 
 public class Dataset {
-    public static final int TAM_PAGINA = 10;
+    public static final int TAM_PAGINA = 15;
 
     private final List<String> encabezado = new ArrayList<>();
     private final List<String[]> filas = new ArrayList<>();
