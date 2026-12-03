@@ -89,7 +89,7 @@ public class Ventana extends JFrame {
         sp.getViewport().setBackground(FONDO);
         return sp;
     }
-
+ //solo para guardarlo 
     private JPanel barraInferior() {
         JPanel p = new JPanel(new BorderLayout());
         p.setBackground(PANEL);
@@ -174,6 +174,9 @@ public class Ventana extends JFrame {
         } catch (Exception ex) {
             error("No se pudo abrir el archivo:\n" + ex.getMessage());
         }
+    }
+    private void crear(){
+        
     }
 
     private void guardar() {
